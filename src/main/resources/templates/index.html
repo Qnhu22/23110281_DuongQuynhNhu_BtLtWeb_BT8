@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{admin/layout_admin}">
+<head>
+    <meta charset="UTF-8">
+    <title th:text="#{iotstar.nav.home}">Home</title>
+</head>
+<body>
+<main layout:fragment="content" class="container mt-4">
+    <h2 class="text-center text-primary mb-4" th:text="#{iotstar.nav.home}">Home</h2>
+    <p class="lead text-center" th:text="#{iotstar.value.welcome}">Welcome to QN's Portfolio Management Website</p>
+</main>
+</body>
+</html>

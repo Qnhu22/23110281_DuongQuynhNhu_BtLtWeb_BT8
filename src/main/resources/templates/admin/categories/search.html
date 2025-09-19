@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{admin/layout_admin}">
+<head>
+    <title>Tìm kiếm Category</title>
+</head>
+<body>
+<section layout:fragment="content">
+    <h2 class="mb-4 text-primary">Tìm kiếm Category</h2>
+
+    <!-- Form tìm kiếm -->
+    <form class="row mb-3" th:action="@{/admin/categories/search}" method="get">
+        <div class="col-4">
+            <input type="text" name="name" class="form-control" placeholder="Nhập tên danh mục..."
+                   th:value="${name}">
+        </div>
+        <div class="col-2">
+            <button type="submit" class="btn btn-primary">Tìm kiếm</button>
+        </div>
+    </form>
+
+    <!-- Bảng kết quả -->
+    <table class="table table-bordered table-hover align-middle">
+        <thead class="table-dark text-center">
+        <tr>
+            <th>ID</th>
+            <th>Tên danh mục</th>
+            <th>Ảnh</th>
+            <th>Trạng thái</th>
+            <th>Hành động</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:each="cate : ${categories}">
+            <td th:text="${cate.id}" class="text-center"></td>
+            <td th:text="${cate.name}"></td>
+            <td class="text-center">
+                <img th:if="${cate.images != null}"
+                     th:src="@{'/uploads/' + ${cate.images}}"
+                     width="100" height="80" style="object-fit:cover"
+                     alt="Ảnh danh mục"/>
+            </td>
+            <td th:text="${cate.status == 1 ? 'Kích hoạt' : 'Ẩn'}" class="text-center"></td>
+            <td class="text-center">
+                <a th:href="@{|/admin/categories/edit/${cate.id}|}" class="btn btn-primary btn-sm">Sửa</a>
+                <a th:href="@{|/admin/categories/delete/${cate.id}|}" 
+                   class="btn btn-danger btn-sm"
+                   onclick="return confirm('Bạn có chắc chắn muốn xóa?')">Xóa</a>
+            </td>
+        </tr>
+        </tbody>
+    </table>
+</section>
+</body>
+</html>
