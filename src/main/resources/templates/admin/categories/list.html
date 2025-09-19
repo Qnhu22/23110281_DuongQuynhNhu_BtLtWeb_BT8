@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{admin/layout_admin}">
+<head>
+    <meta charset="UTF-8">
+    <title th:text="#{iotstar.value.listCate}">Danh sách Category</title>
+</head>
+<body>
+<main layout:fragment="content">
+
+    <h2 class="text-primary mb-3" th:text="#{iotstar.value.listCate}">Danh sách Category</h2>
+
+	
+    <!-- Form tìm kiếm -->
+    <form th:action="@{/admin/categories}" method="get" class="d-flex mb-3">
+        <input type="text" name="name" class="form-control me-2"
+               th:value="${name}" th:placeholder="#{iotstar.value.searchPlaceholder}">
+        <button type="submit" class="btn btn-primary" th:text="#{iotstar.value.search}">Search</button>
+    </form>
+
+	<div class="mb-3">
+        <a th:href="@{/admin/categories/add}" 
+           class="btn btn-success" 
+           th:text="#{iotstar.value.addCate}">
+            Thêm danh mục
+        </a>
+    </div>
+    <!-- Bảng danh mục -->
+    <table class="table table-bordered table-striped">
+        <thead class="table-dark">
+        <tr>
+            <th>ID</th>
+            <th th:text="#{iotstar.value.cateName}">Tên danh mục</th>
+            <th th:text="#{iotstar.value.image}">Ảnh</th>
+            <th th:text="#{iotstar.value.status}">Trạng thái</th>
+            <th th:text="#{iotstar.value.actions}">Hành động</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:each="cate : ${categoryPage.content}">
+            <td th:text="${cate.id}"></td>
+            <td th:text="${cate.name}"></td>
+            <td>
+                <img th:if="${cate.images != null}" th:src="@{'/uploads/' + ${cate.images}}"
+                     style="width:80px; height:80px; object-fit:cover;">
+            </td>
+            <td>
+                <span th:text="${cate.status == 1 ? 'Active' : 'Inactive'}"></span>
+            </td>
+            <td>
+                <a th:href="@{/admin/categories/edit/{id}(id=${cate.id})}"
+                   class="btn btn-warning btn-sm" th:text="#{iotstar.value.edit}">Sửa</a>
+                <a th:href="@{/admin/categories/delete/{id}(id=${cate.id})}"
+                   class="btn btn-danger btn-sm" th:text="#{iotstar.value.delete}">Xóa</a>
+            </td>
+        </tr>
+        </tbody>
+    </table>
+
+    <!-- Phân trang -->
+    <nav th:if="${pageNumbers != null}">
+        <ul class="pagination justify-content-center">
+            <li class="page-item" th:each="pageNum : ${pageNumbers}"
+                th:classappend="${pageNum == categoryPage.number + 1} ? 'active'">
+                <a class="page-link"
+                   th:href="@{/admin/categories(name=${name}, page=${pageNum}, size=${categoryPage.size})}"
+                   th:text="${pageNum}">1</a>
+            </li>
+        </ul>
+    </nav>
+
+</main>
+</body>
+</html>

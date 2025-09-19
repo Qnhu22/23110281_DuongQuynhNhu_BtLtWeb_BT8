@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{admin/layout_admin}">
+<head>
+    <meta charset="UTF-8">
+    <title th:text="#{iotstar.value.addCate}">Add/Edit Category</title>
+</head>
+<body>
+<main layout:fragment="content" class="container mt-4">
+
+    <!-- Tiêu đề -->
+    <h2 class="text-center text-primary mb-4" 
+        th:text="${category.id == null} ? #{iotstar.value.addCate} : #{iotstar.value.edit} + ' ' + #{iotstar.nav.categories}">
+        Add / Edit Category
+    </h2>
+
+    <!-- Form thêm/sửa -->
+    <form th:action="@{/admin/categories/saveOrUpdate}" th:object="${category}" method="post" enctype="multipart/form-data" class="border p-4 shadow-sm rounded bg-light">
+        
+        <!-- ID ẩn -->
+        <input type="hidden" th:field="*{id}"/>
+
+        <!-- Tên danh mục -->
+        <div class="mb-3">
+            <label class="form-label" th:text="#{iotstar.value.name}">Category Name</label>
+            <input type="text" th:field="*{name}" class="form-control" placeholder="Enter category name"/>
+        </div>
+
+        <!-- Ảnh -->
+        <div class="mb-3">
+            <label class="form-label" th:text="#{iotstar.value.image}">Image</label>
+            <input type="file" name="file" class="form-control"/>
+            <div th:if="${category.images != null}">
+                <img th:src="@{'/uploads/' + ${category.images}}" alt="Current Image" style="width:100px; margin-top:10px;"/>
+            </div>
+        </div>
+
+        <!-- Trạng thái -->
+        <div class="mb-3">
+            <label class="form-label" th:text="#{iotstar.value.status}">Status</label>
+            <select th:field="*{status}" class="form-select">
+                <option value="1" th:text="#{iotstar.value.active}">Active</option>
+                <option value="0" th:text="#{iotstar.value.inactive}">Inactive</option>
+            </select>
+        </div>
+
+        <!-- Nút -->
+        <div class="text-end">
+            <button type="submit" class="btn btn-success me-2" th:text="#{iotstar.value.save}">Save</button>
+            <a th:href="@{/admin/categories}" class="btn btn-secondary" th:text="#{iotstar.value.cancel}">Cancel</a>
+        </div>
+    </form>
+
+</main>
+</body>
+</html>
