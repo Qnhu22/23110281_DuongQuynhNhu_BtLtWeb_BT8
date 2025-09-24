@@ -1,18 +1,23 @@
 package vn.iotstar.entity;
 
-import jakarta.persistence.*;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.Table;
 
 @Entity
-@Table(name = "categories")
+@Table(name = "Categories") // đúng tên bảng trong SQL Server
 public class Category {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "CategoryId")
-    private Long id;
+    private Integer categoryId;
 
-    @Column(name = "Categoryname", nullable = false, length = 200)
-    private String name;
+    @Column(name = "Categoryname")
+    private String categoryName;
 
     @Column(name = "Images")
     private String images;
@@ -20,17 +25,47 @@ public class Category {
     @Column(name = "Status")
     private Integer status;
 
-    // Getter Setter
-    public Long getId() { return id; }
-    public void setId(Long id) { this.id = id; }
+    @Column(name = "icon")
+    private String icon; // nếu không cần có thể bỏ
 
-    public String getName() { return name; }
-    public void setName(String name) { this.name = name; }
+    // ===== Getter & Setter =====
+    public Integer getCategoryId() {
+        return categoryId;
+    }
 
-    public String getImages() { return images; }
-    public void setImages(String images) { this.images = images; }
+    public void setCategoryId(Integer categoryId) {
+        this.categoryId = categoryId;
+    }
 
-    public Integer getStatus() { return status; }
-    public void setStatus(Integer status) { this.status = status; }
+    public String getCategoryName() {
+        return categoryName;
+    }
+
+    public void setCategoryName(String categoryName) {
+        this.categoryName = categoryName;
+    }
+
+    public String getImages() {
+        return images;
+    }
+
+    public void setImages(String images) {
+        this.images = images;
+    }
+
+    public Integer getStatus() {
+        return status;
+    }
+
+    public void setStatus(Integer status) {
+        this.status = status;
+    }
+
+    public String getIcon() {
+        return icon;
+    }
+
+    public void setIcon(String icon) {
+        this.icon = icon;
+    }
 }
-

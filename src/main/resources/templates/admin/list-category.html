@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{admin/layout_admin}">
+<head>
+    <meta charset="UTF-8">
+    <title>Danh sách Category</title>
+    <style>
+        .form-container {
+            background-color: #f8f9fa;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+        .form-container label {
+            font-weight: bold;
+        }
+        .form-container input, .form-container select {
+            margin-bottom: 10px;
+            width: 100%;
+            max-width: 300px;
+        }
+        img {
+            max-width: 100px;
+            height: auto;
+        }
+        .action-buttons button {
+            margin-right: 5px;
+        }
+    </style>
+</head>
+<body>
+<div layout:fragment="content">
+    <div class="row">
+        <div class="col-12">
+            <h2>Danh sách Category</h2>
+
+            <!-- Form thêm/sửa Category -->
+            <div class="form-container">
+                <h4 id="formTitle">+ Thêm Category</h4>
+                <form id="categoryForm" enctype="multipart/form-data">
+                    <input type="hidden" id="categoryId">
+
+                    <div class="row">
+                        <div class="col-md-6">
+                            <label for="categoryName">Tên Category</label>
+                            <input type="text" class="form-control" id="categoryName" name="categoryName" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label for="status">Trạng thái</label>
+                            <select class="form-select" id="status" name="status">
+                                <option value="1">Active</option>
+                                <option value="0">Inactive</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="row mt-3">
+                        <div class="col-md-6">
+                            <label for="images">Ảnh</label>
+                            <input type="file" class="form-control" id="images" name="images" accept="image/*">
+                        </div>
+                    </div>
+
+                    <div class="mt-3">
+                        <button type="submit" class="btn btn-primary me-2">Lưu</button>
+                        <button type="button" class="btn btn-secondary" onclick="resetForm()">Hủy</button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Bảng danh sách Category -->
+            <table class="table table-striped" id="categoryTable">
+                <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Tên</th>
+                    <th>Ảnh</th>
+                    <th>Trạng thái</th>
+                    <th>Hành động</th>
+                </tr>
+                </thead>
+                <tbody id="categoryList">
+                <!-- Dữ liệu render bằng JS -->
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <script>
+        // Load danh sách Category
+        function loadCategories() {
+            fetch('/api/categories')
+                .then(res => res.json())
+                .then(data => {
+                    if (data.success) {
+                        const categoryList = document.getElementById('categoryList');
+                        categoryList.innerHTML = '';
+                        data.data.forEach(category => {
+                            const statusText = category.status === 1 ? 'Active' : 'Inactive';
+                            const row = `
+                                <tr>
+                                    <td>${category.categoryId}</td>
+                                    <td>${category.categoryName}</td>
+                                    <td>
+                                        ${category.images
+                                            ? `<img src="/uploads/${category.images}" alt="${category.categoryName}">`
+                                            : 'Không có ảnh'}
+                                    </td>
+                                    <td>${statusText}</td>
+                                    <td class="action-buttons">
+                                        <button class="btn btn-sm btn-warning" onclick="editCategory(${category.categoryId})">Sửa</button>
+                                        <button class="btn btn-sm btn-danger" onclick="deleteCategory(${category.categoryId})">Xóa</button>
+                                    </td>
+                                </tr>
+                            `;
+                            categoryList.innerHTML += row;
+                        });
+                    }
+                })
+                .catch(err => console.error("Lỗi khi load categories:", err));
+        }
+
+        document.addEventListener('DOMContentLoaded', loadCategories);
+
+        // Reset form về chế độ thêm
+        function resetForm() {
+            document.getElementById('formTitle').innerText = "+ Thêm Category";
+            document.getElementById('categoryForm').reset();
+            document.getElementById('categoryId').value = "";
+        }
+
+        // Submit form (Thêm hoặc Sửa)
+        document.getElementById('categoryForm').addEventListener('submit', function (e) {
+            e.preventDefault();
+
+            const formData = new FormData();
+            formData.append('categoryName', document.getElementById('categoryName').value);
+            formData.append('status', document.getElementById('status').value);
+
+            const imageFile = document.getElementById('images').files[0];
+            if (imageFile) {
+                formData.append('images', imageFile);
+            }
+
+            const id = document.getElementById('categoryId').value;
+            const url = id ? `/api/categories/${id}` : '/api/categories';
+            const method = id ? 'PUT' : 'POST';
+
+            fetch(url, { method: method, body: formData })
+                .then(res => res.json())
+                .then(data => {
+                    if (data.success) {
+                        alert(id ? "Cập nhật thành công" : "Thêm mới thành công");
+                        resetForm();
+                        loadCategories();
+                    } else {
+                        alert("Lỗi: " + (data.message || "Không thể lưu Category"));
+                    }
+                })
+                .catch(err => console.error("Lỗi khi lưu category:", err));
+        });
+
+        // Xóa Category
+        function deleteCategory(id) {
+            if (confirm("Bạn có chắc muốn xóa Category này?")) {
+                fetch(`/api/categories/${id}`, { method: 'DELETE' })
+                    .then(res => res.json())
+                    .then(data => {
+                        if (data.success) {
+                            alert("Xóa thành công");
+                            loadCategories();
+                        } else {
+                            alert("Lỗi: " + (data.message || "Không thể xóa Category"));
+                        }
+                    })
+                    .catch(err => console.error("Lỗi khi xóa category:", err));
+            }
+        }
+
+        // Sửa Category
+        function editCategory(id) {
+            fetch(`/api/categories/${id}`)
+                .then(res => res.json())
+                .then(data => {
+                    if (data.success) {
+                        const cat = data.data;
+                        document.getElementById('formTitle').innerText = "Sửa Category";
+                        document.getElementById('categoryId').value = cat.categoryId;
+                        document.getElementById('categoryName').value = cat.categoryName;
+                        document.getElementById('status').value = cat.status;
+                        // Ảnh cũ sẽ vẫn còn trong uploads, chỉ upload ảnh mới nếu chọn
+                    }
+                })
+                .catch(err => console.error("Lỗi khi lấy dữ liệu category:", err));
+        }
+    </script>
+</div>
+</body>
+</html>

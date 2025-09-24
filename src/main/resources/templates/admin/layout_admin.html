@@ -12,13 +12,18 @@
 <header>
     <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
         <div class="container-fluid">
+            <!-- Logo -->
             <a class="navbar-brand d-flex align-items-center" th:href="@{/}">
                 <img src="/images/mylogo.png" alt="Logo" width="40" class="me-2"/>
                 <span th:text="#{iotstar.header.title}">Website</span>
             </a>
+
+            <!-- Toggle button -->
             <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
                 <span class="navbar-toggler-icon"></span>
             </button>
+
+            <!-- Navbar content -->
             <div class="collapse navbar-collapse" id="navbarNav">
                 <ul class="navbar-nav me-auto mb-2 mb-lg-0">
                     <li class="nav-item">
@@ -27,10 +32,32 @@
                     <li class="nav-item">
                         <a class="nav-link" th:href="@{/admin/categories}" th:text="#{iotstar.nav.categories}">Categories</a>
                     </li>
+                    <li class="nav-item">
+                        <a class="nav-link" th:href="@{/admin/products}" th:text="#{iotstar.nav.products}">Products</a>
+                    </li>
                 </ul>
-                <div class="d-flex">
+
+                <!-- Language + User -->
+                <div class="d-flex align-items-center">
+                    <!-- Language buttons -->
                     <a class="btn btn-outline-light btn-sm me-2" href="?language=vi" th:text="#{iotstar.nav.language.vi}">VN</a>
-                    <a class="btn btn-outline-light btn-sm" href="?language=en" th:text="#{iotstar.nav.language.en}">EN</a>
+                    <a class="btn btn-outline-light btn-sm me-3" href="?language=en" th:text="#{iotstar.nav.language.en}">EN</a>
+
+                    <!-- Avatar dropdown
+<div class="dropdown">
+    <a class="d-flex align-items-center text-white text-decoration-none dropdown-toggle"
+       href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+        <img src="/images/avatar.png" alt="avatar" width="32" height="32" class="rounded-circle me-2">
+        <span>Admin</span>
+    </a>
+    <ul class="dropdown-menu dropdown-menu-end">
+        <li><a class="dropdown-item" href="#">Profile</a></li>
+        <li><a class="dropdown-item" href="#">Settings</a></li>
+        <li><hr class="dropdown-divider"></li>
+        <li><a class="dropdown-item" href="#">Logout</a></li>
+    </ul>
+</div>
+-->
                 </div>
             </div>
         </div>

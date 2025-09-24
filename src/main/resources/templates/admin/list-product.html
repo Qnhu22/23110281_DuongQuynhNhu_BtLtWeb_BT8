@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{admin/layout_admin}">
+<head>
+    <meta charset="UTF-8">
+    <title>Danh sách Product</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body>
+<div layout:fragment="content">
+    <h2 class="text-primary mb-4">Danh sách Product</h2>
+
+    <!-- Form thêm/sửa -->
+    <div class="card shadow-sm mb-4">
+        <div class="card-body">
+            <h5 id="formTitle" class="card-title">+ Thêm Product</h5>
+            <form id="productForm" enctype="multipart/form-data">
+                <input type="hidden" id="productId">
+
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        <label class="form-label">Tên sản phẩm</label>
+                        <input type="text" class="form-control" id="productName" required>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Mô tả</label>
+                        <input type="text" class="form-control" id="description">
+                    </div>
+                </div>
+
+                <div class="row mb-3">
+                    <div class="col-md-3">
+                        <label class="form-label">Giá</label>
+                        <div class="input-group">
+                            <input type="text" class="form-control" id="unitPrice" placeholder="VD: 15000000">
+                            <span class="input-group-text">VNĐ</span>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label">Số lượng</label>
+                        <input type="number" class="form-control" id="quantity" min="1" value="1">
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label">Giảm giá (%)</label>
+                        <input type="number" class="form-control" id="discount" min="0" max="100" value="0">
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label">Trạng thái</label>
+                        <select id="status" class="form-select">
+                            <option value="1">Active</option>
+                            <option value="0">Inactive</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        <label class="form-label">Ảnh</label>
+                        <input type="file" class="form-control" id="images" accept="image/*">
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Category</label>
+                        <select id="categoryId" class="form-select"></select>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn btn-primary me-2">Lưu</button>
+                <button type="button" class="btn btn-secondary" onclick="resetForm()">Hủy</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Bảng danh sách -->
+    <div class="card shadow-sm">
+        <div class="card-body">
+            <table class="table table-striped align-middle">
+                <thead class="table-dark">
+                <tr>
+                    <th>ID</th>
+                    <th>Tên</th>
+                    <th>Giá</th>
+                    <th>Số lượng</th>
+                    <th>Giảm giá</th>
+                    <th>Ảnh</th>
+                    <th>Trạng thái</th>
+                    <th>Category</th>
+                    <th>Hành động</th>
+                </tr>
+                </thead>
+                <tbody id="productList">
+                <!-- render bằng JS -->
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <script>
+        // format giá tiền VN
+        const priceInput = document.getElementById('unitPrice');
+        priceInput.addEventListener('input', function () {
+            let value = this.value.replace(/\D/g, "");
+            this.value = new Intl.NumberFormat('vi-VN').format(value);
+        });
+
+        // load category vào select
+        function loadCategoriesForSelect() {
+            fetch('/api/categories')
+                .then(res => res.json())
+                .then(data => {
+                    if (data.success) {
+                        const select = document.getElementById('categoryId');
+                        select.innerHTML = '';
+                        data.data.forEach(c => {
+                            select.innerHTML += `<option value="${c.categoryId}">${c.categoryName}</option>`;
+                        });
+                    }
+                });
+        }
+
+        // load product vào bảng
+        function loadProducts() {
+            fetch('/api/products')
+                .then(res => res.json())
+                .then(data => {
+                    if (data.success) {
+                        const tbody = document.getElementById('productList');
+                        tbody.innerHTML = '';
+                        data.data.forEach(p => {
+                            tbody.innerHTML += `
+                                <tr>
+                                    <td>${p.productId}</td>
+                                    <td>${p.productName}</td>
+                                    <td>${p.unitPrice ? p.unitPrice.toLocaleString() + ' đ' : ''}</td>
+                                    <td>${p.quantity || 0}</td>
+                                    <td>${p.discount || 0}%</td>
+                                    <td>${p.images ? `<img src="/uploads/${p.images}" width="80">` : 'Không có ảnh'}</td>
+                                    <td>${p.status === 1 ? 'Active' : 'Inactive'}</td>
+                                    <td>${p.category ? p.category.categoryName : ''}</td>
+                                    <td>
+                                        <button class="btn btn-sm btn-warning" onclick="editProduct(${p.productId})">Sửa</button>
+                                        <button class="btn btn-sm btn-danger" onclick="deleteProduct(${p.productId})">Xóa</button>
+                                    </td>
+                                </tr>
+                            `;
+                        });
+                    }
+                });
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            loadCategoriesForSelect();
+            loadProducts();
+        });
+
+        function resetForm() {
+            document.getElementById('formTitle').innerText = "+ Thêm Product";
+            document.getElementById('productForm').reset();
+            document.getElementById('productId').value = "";
+        }
+
+        // Submit form
+        document.getElementById('productForm').addEventListener('submit', function (e) {
+            e.preventDefault();
+            const formData = new FormData();
+            formData.append('productName', document.getElementById('productName').value);
+            formData.append('description', document.getElementById('description').value);
+            formData.append('unitPrice', priceInput.value.replace(/\D/g, ''));
+            formData.append('quantity', document.getElementById('quantity').value);
+            formData.append('discount', document.getElementById('discount').value);
+            formData.append('status', document.getElementById('status').value);
+            formData.append('categoryId', document.getElementById('categoryId').value);
+
+            const img = document.getElementById('images').files[0];
+            if (img) formData.append('images', img);
+
+            const id = document.getElementById('productId').value;
+            const url = id ? `/api/products/${id}` : '/api/products';
+            const method = id ? 'PUT' : 'POST';
+
+            fetch(url, { method: method, body: formData })
+                .then(res => res.json())
+                .then(data => {
+                    if (data.success) {
+                        alert(id ? "Cập nhật thành công" : "Thêm thành công");
+                        resetForm();
+                        loadProducts();
+                    }
+                });
+        });
+
+        // Edit
+        function editProduct(id) {
+            fetch(`/api/products/${id}`)
+                .then(res => res.json())
+                .then(data => {
+                    if (data.success) {
+                        const p = data.data;
+                        document.getElementById('formTitle').innerText = "Sửa Product";
+                        document.getElementById('productId').value = p.productId;
+                        document.getElementById('productName').value = p.productName;
+                        document.getElementById('description').value = p.description || '';
+                        document.getElementById('unitPrice').value = p.unitPrice ? new Intl.NumberFormat('vi-VN').format(p.unitPrice) : '';
+                        document.getElementById('quantity').value = p.quantity || 1;
+                        document.getElementById('discount').value = p.discount || 0;
+                        document.getElementById('status').value = p.status;
+                        document.getElementById('categoryId').value = p.category ? p.category.categoryId : '';
+                    }
+                });
+        }
+
+        // Delete
+        function deleteProduct(id) {
+            if (confirm("Bạn có chắc muốn xóa sản phẩm này?")) {
+                fetch(`/api/products/${id}`, { method: 'DELETE' })
+                    .then(res => res.json())
+                    .then(data => {
+                        if (data.success) {
+                            alert("Xóa thành công");
+                            loadProducts();
+                        }
+                    });
+            }
+        }
+    </script>
+</div>
+</body>
+</html>
